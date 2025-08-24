@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weekly Deliveries Chart</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h2 { text-align: center; color: #333; }
+    #deliveryChart { width: 100%; max-width: 1200px; height: 650px; margin: auto; }
+  </style>
+</head>
+<body>
+  <h2>Weekly Deliveries — New Users vs Retention Users</h2>
+  <div id="deliveryChart"></div>
+
+  <script>
+    const weeks = Array.from({length: 156}, (_, i) => i + 1);
+
+    const newUserDeliveries = [
+      1000,2000,4000,4000,8000,8000,8000,8000,12000,12000,12000,12000,
+      15000,15000,15000,15000,18000,18000,18000,18000,20000,20000,20000,20000,
+      22000,22000,22000,22000,24000,24000,24000,24000,26000,26000,26000,26000,
+      28000,28000,28000,28000,30000,30000,30000,30000,32000,32000,32000,32000,
+      34000,34000,34000,34000,36000,36000,36000,36000,38000,38000,38000,38000,
+      40000,40000,40000,40000,40000,42000,42000,42000,42000,44000,44000,44000,
+      44000,46000,46000,46000,46000,46000,48000,48000,48000,48000,50000,50000,
+      50000,50000,52000,52000,52000,52000,54000,54000,54000,54000,56000,56000,
+      56000,56000,58000,58000,58000,58000,60000,60000,60000,60000,62000,62000,
+      62000,62000,64000,64000,64000,64000,66000,66000,66000,66000,68000,68000,
+      68000,68000,70000,70000,70000,70000,72000,72000,72000,72000,74000,74000,
+      74000,74000,76000,76000,76000,76000,78000,78000,78000,78000,80000,80000,
+      80000,80000,82000,82000,82000,82000,84000,84000,84000,84000,86000,86000
+    ];
+
+    const retentionDeliveries = [
+      0,0,0,300,600,1200,1500,3000,3600,3900,5400,7200,
+      7500,9000,10800,12000,13500,15300,16500,18900,20700,21900,24300,26700,
+      27900,30300,32700,34500,36900,39300,41100,44100,46500,48300,51300,54300,
+      56100,59100,62100,64500,67500,70500,72900,76500,79500,81900,85500,89100,
+      91500,95100,98700,101700,105300,108900,111900,116100,119700,122700,126900,131100,
+      134100,138300,142500,146100,150300,154500,158100,162300,167100,170700,174900,179700,
+      183900,188100,192900,197100,201900,206700,210900,215700,220500,225300,230100,234900,
+      239700,245100,249900,254700,260100,265500,270300,275700,281100,286500,291900,297300,
+      302700,308700,314100,319500,325500,331500,336900,342900,348900,354900,360900,366900,
+      372900,379500,385500,391500,398100,404700,410700,417300,423900,430500,437100,443700,
+      450300,457500,464100,470700,477900,485100,491700,498900,506100,513300,520500,527700,
+      534900,542700,549900,557100,564900,572700,579900,587700,595500,603300,611100,618900,
+      626700,635100,642900,650700,659100,667500,675300,683700,692100,700500,708900,717300
+    ];
+
+    // Function to format numbers with Indian commas
+    const formatNumber = n => n.toLocaleString('en-IN');
+
+    // Compute cumulative total deliveries
+    const cumulativeDeliveries = [];
+    let sumTotal = 0;
+    for (let i = 0; i < weeks.length; i++) {
+      sumTotal += newUserDeliveries[i] + retentionDeliveries[i];
+      cumulativeDeliveries.push(sumTotal);
+    }
+
+    const traceNew = {
+      x: weeks,
+      y: newUserDeliveries,
+      name: 'Deliveries from New Users',
+      mode: 'lines+markers',
+      line: { width: 3, color: '#1f77b4' },
+      marker: { size: 6 },
+      customdata: newUserDeliveries.map((n, i) => ({
+        count: formatNumber(n),
+        cumulative: formatNumber(cumulativeDeliveries[i])
+      })),
+      hovertemplate:
+        'Week %{x}<br>%{fullData.name}: %{customdata.count}<br>Total Cumulative: %{customdata.cumulative}<extra></extra>'
+    };
+
+    const traceRet = {
+      x: weeks,
+      y: retentionDeliveries,
+      name: 'Deliveries from Retention Users',
+      mode: 'lines+markers',
+      line: { width: 3, color: '#ff7f0e' },
+      marker: { size: 6 },
+      customdata: retentionDeliveries.map(n => formatNumber(n)),
+      hovertemplate: 'Week %{x}<br>%{fullData.name}: %{customdata}<extra></extra>'
+    };
+
+    const layout = {
+      title: 'Weekly Deliveries Growth',
+      xaxis: { title: 'Weeks', showgrid: true, zeroline: false },
+      yaxis: { title: 'Number of Deliveries', showgrid: true, zeroline: false, tickformat: ',.0f' },
+      hovermode: 'x unified',
+      plot_bgcolor: '#ffffff',
+      paper_bgcolor: '#ffffff',
+      legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' }
+    };
+
+    Plotly.newPlot('deliveryChart', [traceNew, traceRet], layout);
+  </script>
+</body>
+</html>

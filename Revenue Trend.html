@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Revenue Chart</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h2 { text-align: center; color: #333; }
+    #revenueChart { width: 100%; max-width: 1200px; height: 650px; margin: auto; }
+  </style>
+</head>
+<body>
+  <h2>Weekly Revenue — New Users vs Retention Users</h2>
+  <div id="revenueChart"></div>
+
+  <script>
+    const weeks = Array.from({length: 156}, (_, i) => i + 1);
+
+    const newUserRevenue = [
+      10000,20000,40000,40000,80000,80000,80000,80000,120000,120000,120000,120000,
+      150000,150000,150000,150000,180000,180000,180000,180000,200000,200000,200000,200000,
+      220000,220000,220000,220000,240000,240000,240000,240000,260000,260000,260000,260000,
+      280000,280000,280000,280000,300000,300000,300000,300000,320000,320000,320000,320000,
+      340000,340000,340000,340000,360000,360000,360000,360000,380000,380000,380000,380000,
+      400000,400000,400000,400000,400000,420000,420000,420000,420000,440000,440000,440000,
+      440000,460000,460000,460000,460000,460000,480000,480000,480000,480000,500000,500000,
+      500000,500000,520000,520000,520000,520000,540000,540000,540000,540000,560000,560000,
+      560000,560000,580000,580000,580000,580000,600000,600000,600000,600000,620000,620000,
+      620000,620000,640000,640000,640000,640000,660000,660000,660000,660000,680000,680000,
+      680000,680000,700000,700000,700000,700000,720000,720000,720000,720000,740000,740000,
+      740000,740000,760000,760000,760000,760000,780000,780000,780000,780000,800000,800000,
+      800000,800000,820000,820000,820000,820000,840000,840000,840000,840000,860000,860000
+    ];
+
+    const retentionRevenue = [
+      0,0,0,3000,6000,12000,15000,30000,36000,39000,54000,72000,
+      75000,90000,108000,120000,135000,153000,165000,189000,207000,219000,243000,267000,
+      279000,303000,327000,345000,369000,393000,411000,441000,465000,483000,513000,543000,
+      561000,591000,621000,645000,675000,705000,729000,765000,795000,819000,855000,891000,
+      915000,951000,987000,1017000,1053000,1089000,1119000,1161000,1197000,1227000,1269000,1311000,
+      1341000,1383000,1425000,1461000,1503000,1545000,1581000,1623000,1671000,1707000,1749000,1797000,
+      1839000,1881000,1929000,1971000,2019000,2067000,2109000,2157000,2205000,2253000,2301000,2349000,
+      2397000,2451000,2499000,2547000,2601000,2655000,2703000,2757000,2811000,2865000,2919000,2973000,
+      3027000,3087000,3141000,3195000,3255000,3315000,3369000,3429000,3489000,3549000,3609000,3669000,
+      3729000,3795000,3855000,3915000,3981000,4047000,4107000,4173000,4239000,4305000,4371000,4437000,
+      4503000,4575000,4641000,4707000,4779000,4851000,4917000,4989000,5061000,5133000,5205000,5277000,
+      5349000,5427000,5499000,5571000,5649000,5727000,5799000,5877000,5955000,6033000,6111000,6189000,
+      6267000,6351000,6429000,6507000,6591000,6675000,6753000,6837000,6921000,7005000,7089000,7173000
+    ];
+
+    // INR formatting
+    const inr = n => '₹ ' + n.toLocaleString('en-IN');
+
+    // Compute total cumulative (new + retention)
+    const cumulativeTotal = [];
+    let sumTotal = 0;
+    for (let i = 0; i < weeks.length; i++) {
+      sumTotal += newUserRevenue[i] + retentionRevenue[i];
+      cumulativeTotal.push(sumTotal);
+    }
+
+    const traceNew = {
+      x: weeks,
+      y: newUserRevenue,
+      name: 'Revenue from New Users',
+      mode: 'lines+markers',
+      line: { width: 3, color: '#1f77b4' },
+      marker: { size: 6 },
+      customdata: newUserRevenue.map((n, i) => ({
+        revenue: inr(n),
+        cumulative: inr(cumulativeTotal[i])
+      })),
+      hovertemplate:
+        'Week %{x}<br>%{fullData.name}: %{customdata.revenue}<br>Total Cumulative: %{customdata.cumulative}<extra></extra>'
+    };
+
+    const traceRet = {
+      x: weeks,
+      y: retentionRevenue,
+      name: 'Revenue from Retention Users',
+      mode: 'lines+markers',
+      line: { width: 3, color: '#ff7f0e' },
+      marker: { size: 6 },
+      customdata: retentionRevenue.map(n => inr(n)),
+      hovertemplate:
+        'Week %{x}<br>%{fullData.name}: %{customdata}<extra></extra>' // no cumulative here
+    };
+
+    const layout = {
+      title: 'Weekly Revenue Growth',
+      xaxis: { title: 'Weeks', showgrid: true, zeroline: false },
+      yaxis: { title: 'Revenue (INR)', showgrid: true, zeroline: false, exponentformat: 'none', tickformat: ',.0f' },
+      hovermode: 'x unified',
+      plot_bgcolor: '#ffffff',
+      paper_bgcolor: '#ffffff',
+      legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' }
+    };
+
+    Plotly.newPlot('revenueChart', [traceNew, traceRet], layout);
+  </script>
+</body>
+</html>
